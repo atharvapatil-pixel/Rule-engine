@@ -1,0 +1,164 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "NexusCorp Request System",
+      "archetype": "The Enlightened Corporate",
+      "vibe": "Professional, Efficient, Trustworthy, Modern",
+      "principles": [
+        "Clarity over Decoration: Data comes first.",
+        "Hierarchy is King: Use size and weight, not just color.",
+        "Feedback Loops: Every action gets a reaction (toast/transition).",
+        "Dense but Breathable: High information density with generous padding."
+      ]
+    },
+    "typography": {
+      "font_family": {
+        "heading": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl font-bold tracking-tight lg:text-5xl",
+        "h2": "text-3xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-tight",
+        "h4": "text-xl font-semibold tracking-tight",
+        "body_lg": "text-lg leading-7",
+        "body_base": "text-base leading-7",
+        "body_sm": "text-sm font-medium leading-none",
+        "caption": "text-xs text-muted-foreground"
+      },
+      "imports": [
+        "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0F172A",
+          "foreground": "#F8FAFC",
+          "hover": "#1E293B"
+        },
+        "secondary": {
+          "DEFAULT": "#F1F5F9",
+          "foreground": "#0F172A",
+          "hover": "#E2E8F0"
+        },
+        "accent": {
+          "DEFAULT": "#2563EB",
+          "foreground": "#FFFFFF",
+          "hover": "#1D4ED8"
+        },
+        "background": {
+          "DEFAULT": "#F8FAFC",
+          "paper": "#FFFFFF"
+        },
+        "status": {
+          "success": "#10B981",
+          "warning": "#F59E0B",
+          "error": "#EF4444",
+          "info": "#3B82F6"
+        },
+        "border": "#E2E8F0",
+        "muted": "#64748B"
+      },
+      "usage": {
+        "sidebar": "bg-slate-900 text-slate-50",
+        "header": "bg-white border-b border-slate-200",
+        "card": "bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow",
+        "table_header": "bg-slate-50 text-slate-600 uppercase text-xs tracking-wider"
+      }
+    },
+    "layout": {
+      "spacing": {
+        "container_padding": "p-6 md:p-8 lg:p-10",
+        "section_gap": "gap-8",
+        "component_gap": "gap-4"
+      },
+      "grids": {
+        "dashboard_stats": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+        "form_layout": "grid grid-cols-1 md:grid-cols-2 gap-6",
+        "admin_overview": "grid grid-cols-1 lg:grid-cols-3 gap-8"
+      },
+      "radius": {
+        "default": "rounded-lg",
+        "button": "rounded-md",
+        "card": "rounded-xl"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "bg-slate-900 text-white hover:bg-slate-800 shadow-sm",
+        "secondary": "bg-white text-slate-900 border border-slate-200 hover:bg-slate-50",
+        "ghost": "hover:bg-slate-100 text-slate-600 hover:text-slate-900",
+        "destructive": "bg-red-600 text-white hover:bg-red-700"
+      },
+      "cards": {
+        "style": "bg-white border border-slate-200 shadow-sm rounded-xl overflow-hidden",
+        "header": "px-6 py-4 border-b border-slate-100 bg-slate-50/50",
+        "content": "p-6"
+      },
+      "inputs": {
+        "style": "border-slate-200 focus:ring-2 focus:ring-slate-900 focus:border-transparent rounded-md"
+      },
+      "badges": {
+        "pending": "bg-yellow-100 text-yellow-800 border-yellow-200",
+        "approved": "bg-green-100 text-green-800 border-green-200",
+        "rejected": "bg-red-100 text-red-800 border-red-200"
+      }
+    },
+    "assets": {
+      "images": {
+        "login_bg": {
+          "url": "https://images.unsplash.com/photo-1610741804272-059e1d3c5dba?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBvZmZpY2UlMjBhcmNoaXRlY3R1cmUlMjBhYnN0cmFjdHxlbnwwfHx8fDE3Njk3NjM3NTF8MA&ixlib=rb-4.1.0&q=85",
+          "alt": "Modern Corporate Architecture",
+          "usage": "Login page split screen background"
+        },
+        "avatars": [
+          {
+            "role": "employee",
+            "url": "https://images.unsplash.com/photo-1581065178047-8ee15951ede6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMHBvcnRyYWl0fGVufDB8fHx8MTc2OTc2Mzc1M3ww&ixlib=rb-4.1.0&q=85"
+          },
+          {
+            "role": "manager",
+            "url": "https://images.unsplash.com/photo-1758518727888-ffa196002e59?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMHBvcnRyYWl0fGVufDB8fHx8MTc2OTc2Mzc1M3ww&ixlib=rb-4.1.0&q=85"
+          }
+        ]
+      },
+      "icons": {
+        "library": "lucide-react",
+        "style": "stroke-width={1.5} size={20}"
+      }
+    },
+    "motion": {
+      "transitions": "transition-all duration-200 ease-in-out",
+      "hover_lift": "hover:-translate-y-0.5 hover:shadow-md",
+      "page_enter": "animate-in fade-in slide-in-from-bottom-4 duration-500"
+    }
+  },
+  "implementation_guide": {
+    "file_structure": {
+      "pages": "/app/frontend/src/pages",
+      "components": "/app/frontend/src/components",
+      "layouts": "/app/frontend/src/layouts",
+      "context": "/app/frontend/src/context",
+      "hooks": "/app/frontend/src/hooks",
+      "utils": "/app/frontend/src/lib"
+    },
+    "universal_rules": [
+      "Use 'Manrope' for all headings and 'Inter' for body text.",
+      "Ensure all interactive elements have 'data-testid' attributes.",
+      "Use 'sonner' for all toast notifications.",
+      "Implement RBAC using a custom 'useAuth' hook and 'ProtectedRoute' component.",
+      "Use 'recharts' for all data visualization.",
+      "Forms must use 'react-hook-form' with 'zod' validation.",
+      "Do not use generic 'alert' or 'confirm' dialogs; use Shadcn 'Dialog' or 'AlertDialog'.",
+      "Tables must support pagination and sorting where applicable."
+    ],
+    "specific_instructions": {
+      "login_page": "Split layout. Left side: Login form with 'NexusCorp' branding. Right side: Full height image with a glassmorphism quote card overlay.",
+      "dashboard": "Sidebar navigation with collapsible state. Top bar with user profile dropdown and breadcrumbs.",
+      "request_form": "Multi-step or long form with clear section dividers. Use 'Card' components to group related fields.",
+      "admin_charts": "Use 'ResponsiveContainer' for all charts. Style tooltips to match the theme (white bg, shadow, border)."
+    }
+  }
+}
