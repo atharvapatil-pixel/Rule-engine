@@ -61,5 +61,5 @@ group :development, :test do
   gem "faker"
   
   # Shoulda Matchers for RSpec
-  gem "shoulda-matchers", "~> 6.0"
+  gem "shoulda-matchers", "~> 7.0"
 end
