@@ -1,341 +1,150 @@
-# Smart Rule-Based Approval Engine
+# NexusAI Protocol: Smart Rule-Based Advisor
 
-A Ruby on Rails API-only backend for a company internal approval system with configurable rule engine, JWT authentication, and comprehensive approval workflow.
+NexusAI Protocol is a sophisticated enterprise governance and resource allocation system designed to streamline organizational requests through automated rules and intelligent manual oversight. It manages leaves, expenses, and discounts using a tiered "Grade" system.
 
-## 🔹 Tech Stack
+## 🚀 Key Features
 
-- **Ruby on Rails 8.1.2** (API-only mode)
-- **PostgreSQL** database
-- **JWT** authentication
-- **ActiveRecord** ORM
-- **RSpec** for testing
-- **ActiveStorage** for file uploads (local disk)
-- **REST APIs** (JSON only)
+- **Personalized Employee Dashboard**: Real-time tracking of expense budgets, leave balances, and request statuses.
+- **Smart Rule Engine**: Tiered auto-approval limits based on employee grades (Grade 1, 2, and 3).
+- **Executive Command Center**: Centralized administration for adjusting protocol parameters and managing personnel.
+- **Intelligent Flow**: Automated routing of out-of-bounds requests to appropriate management authority.
+- **Comprehensive Audit Log**: Full visibility into global request records and decision history.
 
-## 🔹 Features
+## 🛠 Tech Stack
 
-### User Roles & Hierarchy
-- **Admin**: Full system access, can view reports and modify rules
-- **Manager**: Approves requests from subordinates
-- **Employee**: Submits requests (leave, expense, discount)
+### Frontend
+- **Framework**: React 18 with TypeScript
+- **Styling**: Tailwind CSS for premium, responsive design
+- **Components**: Radix UI primitives for accessibility and performance
+- **Routing**: React Router 7
+- **Notifications**: Sonner for smooth toast feedback
+- **Icons**: Lucide React
 
-### Employee Grades & Limits (Annual)
-| Grade | Expense Limit | Leave Limit | Discount Limit |
-|-------|--------------|-------------|----------------|
-| 1     | ₹10,000      | 30 days     | 20%            |
-| 2     | ₹25,000      | 36 days     | 30%            |
-| 3     | ₹50,000      | 45 days     | 40%            |
+### Backend (Target)
+- **Framework**: Ruby on Rails (API Mode)
+- **Database**: PostgreSQL
+- **Authentication**: JWT (JSON Web Tokens)
 
-**Monthly Limits**: 25% of annual limits to prevent quota exhaustion
+---
 
-### Request Types
-1. **Leave Request**
-   - Value = number of days
-   - Optional urgent flag
-   - Rules: consecutive leave > 2 days → assign to approver, urgent → assign
+## 💻 Frontend Setup Guide
 
-2. **Expense Request**
-   - Value = amount (₹)
-   - Proof upload required (bill image/pdf)
-   - Rule: no proof → assign to approver
+Follow these steps to get the frontend environment running locally:
 
-3. **Discount Request**
-   - Value = percentage
-   - Discount on loan interest provided by company
+### 1. Prerequisites
+- **Node.js**: v18 or higher recommended
+- **NPM** or **Yarn**
 
-### Rule Engine Behavior
-The system automatically decides:
-- **Auto-approved**: Within limits and meets all criteria
-- **Auto-rejected**: Annual limit exceeded
-- **Assigned to approver**: Monthly limit exceeded, urgent, consecutive leave > 2, or missing proof
-
-### Approval Flow
-- Requests assigned to manager for review
-- If manager is unavailable (is_active = false), escalate to admin
-- Manager's leave approval automatically sets is_active = false
-- Each decision stores: approver, action, reason, timestamp
-
-## 🔹 Installation
-
-### Prerequisites
-- Ruby 3.4.8+
-- PostgreSQL
-- Rails 8.1.2
-
-### Setup
+### 2. Installation
+Navigate to the frontend directory and install dependencies:
 ```bash
-# Clone the repository
-cd rule-engine-api
-
-# Install dependencies
-bundle install
-
-# Configure database
-# Edit config/database.yml with your PostgreSQL credentials
-
-# Create and setup database
-rails db:create
-rails db:migrate
-rails db:seed
-
-# Start server
-rails server
+cd frontend
+npm install
 ```
 
-## 🔹 API Endpoints
+### 3. Configuration
+Create or update the `.env` file in the `frontend` directory:
+```env
+REACT_APP_API_BASE_URL=http://localhost:3000/api/v1  # Point to your Rails API
+REACT_APP_API_MODE=live                                # Must be 'live' to hit the backend
+```
+
+### 4. Running the App
+Start the development server:
+```bash
+npm start
+```
+The application will be available at `http://localhost:3000`.
+
+---
+
+## 🔌 Backend Integration Guide (Rails & Postgres)
+
+This guide outlines the API contract required by the frontend. The backend should expose the following endpoints under a versioned namespace (e.g., `/api/v1`).
 
 ### Authentication
-```bash
-POST /auth/login
-```
-**Request:**
-```json
-{
-  "username": "liam",
-  "password": "password123"
-}
-```
-**Response:**
-```json
-{
-  "access_token": "jwt_token_here",
-  "user": {
-    "id": 1,
-    "name": "Liam Wilson",
-    "username": "liam",
-    "role": "employee",
-    "grade": 1
-  }
-}
-```
+**Standard**: Bearer Token (JWT)
+**Header**: `Authorization: Bearer <token>`
 
-### Employee Endpoints
+| Method | Endpoint | Description | Payload | Response |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/auth/login` | Authenticate user | `{ username, password }` | `{ access_token, user: { ... } }` |
+| `POST` | `/auth/register` | Register new user | `{ username, password, name, role, grade }` | `{ access_token, user: { ... } }` |
 
-#### Create Request
-```bash
-POST /requests
-Authorization: Bearer <token>
-```
-**Request:**
+### Smart Rules (Admin)
+Admin endpoints for managing the rule engine configuration.
+
+| Method | Endpoint | Description | Payload |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/rules` | Fetch current rules | - |
+| `PUT` | `/admin/rules` | Update rule parameters | `{ grade1: { ... }, grade2: { ... }, ... }` |
+
+**Rule Object Structure**:
 ```json
 {
-  "request_type": "leave",
-  "value": 2,
-  "reason": "Family vacation",
-  "urgent": false
+  "maxExpense": 10000,
+  "maxLeave": 30,
+  "maxDiscount": 10
 }
 ```
 
-#### Get My Requests
-```bash
-GET /requests/my
-Authorization: Bearer <token>
-```
+### User Management (Admin)
 
-### Manager/Admin Endpoints
+| Method | Endpoint | Description | Payload |
+| :--- |er |
 
-#### Get Assigned Requests
-```bash
-GET /approvals/assigned
-Authorization: Bearer <token>
-```
+**Form Data Fields**:
+- `type`: "leave" | "expense" | "discount"
+- `value`: number
+- `reason`: string
+- `urgent`: boolean
+- `proof`: File (optional)
 
-#### Make Decision
-```bash
-POST /approvals/:id/decision
-Authorization: Bearer <token>
-```
-**Request:**
-```json
-{
-  "action": "approved",
-  "reason": "Approved for family vacation"
-}
-```
+### Approvals (Manager)
 
-### Admin Endpoints
+| Method | Endpoint | Description | Payload |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/requests/assigned` | Get pending tasks | Query: `?role=manager` |
+| `POST` | `/approvals/{id}/decision` | Approve/Reject | `{ action, reason, processedBy }` |
 
-#### Get Summary Report
-```bash
-GET /admin/reports/summary
-Authorization: Bearer <token>
-```
-**Response:**
-```json
-{
-  "total_requests": 150,
-  "approved": 100,
-  "rejected": 30,
-  "assigned": 20,
-  "by_type": {
-    "leave": 60,
-    "expense": 50,
-    "discount": 40
-  },
-  "rule_hits": {
-    "auto_approved": 80,
-    "auto_rejected": 15,
-    "assigned_for_approval": 55
-  }
-}
-```
+### Data Models (Reference)
 
-#### Get All Rules
-```bash
-GET /admin/rules
-Authorization: Bearer <token>
-```
+**User**:
+- `id`: ID
+- `username`: String (Unique)
+- `role`: "employee" | "manager" | "admin"
+- `grade`: Integrity (1-3, optional)
 
-#### Update Rule
-```bash
-PUT /admin/rules/:id
-Authorization: Bearer <token>
-```
-**Request:**
-```json
-{
-  "threshold_value": 4,
-  "is_active": true
-}
-```
+**Request**:
+- `id`: ID
+- `type`: "leave" | "expense" | "discount"
+- `status`: "pending" | "approved" | "rejected"
+- `value`: integer
+- `employee_id`: FK to User
+- `proof_url`: String (optional)
 
-## 🔹 Default Login Credentials
+---
 
-| Role     | Username | Password     | Grade |
-|----------|----------|--------------|-------|
-| Admin    | sophia   | password123  | N/A   |
-| Manager  | lee      | password123  | N/A   |
-| Employee | liam     | password123  | 1     |
-| Employee | emma     | password123  | 2     |
-| Employee | noah     | password123  | 3     |
+## 🧪 Testing Coverage
 
-## 🔹 Database Schema
+The system is validated across several critical dimensions:
+- **Authentication**: Login, registration, and role-based access control.
+- **Dashboards**: Personalized data rendering for different user roles.
+- **Request Workflows**: Leave and expense submission with rule-based validation.
+- **Admin Controls**: Rule management and personnel registry functionality.
 
-### Users
-- id, name, username, password_digest
-- role (admin/manager/employee)
-- grade (1-3, only for employees)
-- manager_id (self-reference)
-- is_active
+---
 
-### Requests
-- id, user_id, request_type, value, reason
-- urgent, status, decision_reason
-- assigned_to, timestamps
+## 📄 License
+Internal Organizational Use Only.
+ :--- | :--- | :--- |
+| `GET` | `/admin/users` | List all users | - |
+| `POST` | `/admin/update-role` | Change user role | `{ username, role }` |
+| `POST` | `/admin/update-manager-grade` | Assign manager grade | `{ username, grade }` |
 
-### Grade Limits
-- id, grade, request_type, annual_limit
+### Requests (Employee)
 
-### Usages
-- id, user_id, request_type, year, month, used_value
-
-### Rules
-- id, rule_name, request_type, threshold_value
-- description, is_active
-
-### Approvals
-- id, request_id, approver_id, action, reason
-
-### Audit Logs
-- id, entity_type, entity_id, action
-- old_value, new_value, performed_by
-
-## 🔹 Testing
-
-```bash
-# Run all tests
-bundle exec rspec
-
-# Run with documentation format
-bundle exec rspec --format documentation
-```
-
-## 🔹 Project Structure
-
-```
-app/
-├── controllers/
-│   ├── auth_controller.rb
-│   ├── requests_controller.rb
-│   ├── approvals_controller.rb
-│   ├── admin/
-│   │   ├── reports_controller.rb
-│   │   └── rules_controller.rb
-│   └── concerns/
-│       └── authenticable.rb
-├── models/
-│   ├── user.rb
-│   ├── request.rb
-│   ├── grade_limit.rb
-│   ├── usage.rb
-│   ├── rule.rb
-│   ├── approval.rb
-│   └── audit_log.rb
-└── services/
-    ├── rule_engine_service.rb
-    ├── request_processor_service.rb
-    └── approval_service.rb
-lib/
-└── json_web_token.rb
-```
-
-## 🔹 Key Design Decisions
-
-1. **Monthly Limit**: 25% of annual limit to provide better visibility and control
-2. **Manager Unavailability**: When manager's leave is approved, `is_active` is set to false, triggering auto-escalation to admin
-3. **Rule Modification**: Admin can only modify threshold values and enable/disable rules, cannot create/delete rule types
-4. **Service Layer**: Business logic separated into services for clean, testable code
-5. **Audit Trail**: All critical actions logged with before/after values
-
-## 🔹 API Testing Examples
-
-### 1. Login as Employee
-```bash
-curl -X POST http://localhost:3000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username": "liam", "password": "password123"}'
-```
-
-### 2. Create Leave Request
-```bash
-curl -X POST http://localhost:3000/requests \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "request_type": "leave",
-    "value": 2,
-    "reason": "Family vacation",
-    "urgent": false
-  }'
-```
-
-### 3. Manager Approves Request
-```bash
-# Login as manager
-curl -X POST http://localhost:3000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username": "lee", "password": "password123"}'
-
-# Get assigned requests
-curl -X GET http://localhost:3000/approvals/assigned \
-  -H "Authorization: Bearer <manager_token>"
-
-# Approve request
-curl -X POST http://localhost:3000/approvals/1/decision \
-  -H "Authorization: Bearer <manager_token>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "action": "approved",
-    "reason": "Approved for family vacation"
-  }'
-```
-
-### 4. Admin Views Reports
-```bash
-curl -X GET http://localhost:3000/admin/reports/summary \
-  -H "Authorization: Bearer <admin_token>"
-```
-
-## 🔹 License
-
-This project is created for demonstration purposes.
+| Method | Endpoint | Description | Payload | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/requests` | Submit new request | `FormData` | Supports file upload (`proof`) |
+| `GET` | `/requests/my` | Get user's history | - | Filter by logged-in us
