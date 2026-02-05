@@ -1,0 +1,35 @@
+class Usage < ApplicationRecord
+  # Enums
+  enum :request_type, { leave: 0, expense: 1, discount: 2 }
+
+  # Associations
+  belongs_to :user
+
+  # Validations
+  validates :request_type, presence: true
+  validates :year, presence: true
+  validates :month, presence: true, inclusion: { in: 1..12 }
+  validates :used_value, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :user_id, uniqueness: { scope: [:request_type, :year, :month] }
+
+  # Class methods
+  def self.track(user, request_type, value, year = Time.current.year, month = Time.current.month)
+    usage = find_or_initialize_by(
+      user: user,
+      request_type: request_type,
+      year: year,
+      month: month
+    )
+    usage.used_value += value
+    usage.save!
+    usage
+  end
+
+  def self.annual_usage(user, request_type, year = Time.current.year)
+    where(user: user, request_type: request_type, year: year).sum(:used_value)
+  end
+
+  def self.monthly_usage(user, request_type, year = Time.current.year, month = Time.current.month)
+    find_by(user: user, request_type: request_type, year: year, month: month)&.used_value || 0
+  end
+end
