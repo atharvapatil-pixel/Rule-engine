@@ -1,70 +1,56 @@
-# Getting Started with Create React App
+# NexusAI Protocol: Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This is the React-based frontend for the NexusAI Protocol (Smart Rule-Based Advisor). It delivers a premium executive dashboard experience for organizational governance.
 
-## Available Scripts
+## 🏗 Architecture
 
-In the project directory, you can run:
+- **React 18**: Core framework.
+- **Craco**: Used for advanced configuration without ejecting.
+- **Tailwind CSS**: Utility-first styling with a custom dark-mode-first aesthetic.
+- **Lucide React**: Vector icons for a clean enterprise look.
+- **Sonner**: High-performance toast notifications.
+- **Radix UI**: Accessible UI primitives.
 
-### `npm start`
+## 🚀 Getting Started
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Installation
+```bash
+npm install
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Environment Variables
+Ensure you have a `.env` file with the following:
+```env
+REACT_APP_API_BASE_URL=http://localhost:5000
+REACT_APP_API_MODE=mock # 'mock' for standalone testing, 'live' for real backend
+```
 
-### `npm test`
+### Development
+```bash
+npm start
+```
+Runs the app on [http://localhost:3000](http://localhost:3000).
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Build
+```bash
+npm run build
+```
+Optimizes the application for production.
 
-### `npm run build`
+### Testing
+We use Jest and React Testing Library for comprehensive coverage:
+```bash
+npm test
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 📂 Directory Structure
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- `src/components`: Reusable UI components (Shadcn/UI base).
+- `src/context`: React Context providers for Auth and Smart Rules.
+- `src/pages`: Main page layouts (Dashboard, Admin, Requests).
+- `src/services`: API abstraction layer.
+- `src/__tests__`: Automated test suites.
+- `src/testutils.tsx`: Shared testing utilities and global mocks.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 🎨 Design System
+The project follows a "Glassmorphism" and "Carbon" inspired aesthetic, utilizing soft shadows, subtle borders, and high-contrast typography to ensure a premium enterprise feel.

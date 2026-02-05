@@ -2,3 +2,7 @@
   min-height: 100vh;
   background-color: #F8FAFC;
 }
+
+[data-sonner-toaster] {
+  top: 80px !important;
+}

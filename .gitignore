@@ -79,3 +79,24 @@ agenthub/agents/youtube/db
 # Mobile development
 android-sdk/ frontend/node_modules/.cache/default-development/1.pack
 frontend/node_modules/.cache/default-development/1.pack
+
+# Project specific ignores
+frontend/node_modules/
+frontend/build/
+test_reports/
+memory/
+*.log
+*_output.txt
+test_result.md
+frontend/admin_test_debug.txt
+frontend/all_tests_output.txt
+frontend/test_output.txt
+frontend/debug_output.txt
+
+# Documentation and old versions
+use_case.pdf
+API docs.pdf
+front_end _v1.txt
+front_end _v1.docx
+design_guidelines.json
+frontend/node_modules/.cache/default-development/10.pack
