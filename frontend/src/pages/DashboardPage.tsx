@@ -90,7 +90,7 @@ export const DashboardPage = () => {
     <div className="p-6 md:p-8 lg:p-10 max-w-5xl mx-auto">
       <div className="mb-8">
         <h1 className="text-4xl font-black text-slate-900 mb-2 tracking-tight">
-          Welcome back, {user?.name?.split(' ')[0]}! 
+          Welcome back, {user?.name?.split(' ')[0] || user?.username}!
         </h1>
         <p className="text-sm font-medium text-slate-500">
           {(user?.role === 'employee' || user?.role === 'manager')
@@ -136,7 +136,7 @@ export const DashboardPage = () => {
               </CardHeader>
               <CardContent className="pb-4">
                 <div className="text-2xl font-black text-slate-900 mb-0.5 tracking-tight">
-                  {Math.max(0, (getLimit(user.role, user.grade, 'leave') || 0) - leaveUtilized)} / {getLimit(user.role, user.grade, 'leave')} Days
+                  {Math.round(Math.max(0, (getLimit(user.role, user.grade, 'leave') || 0) - leaveUtilized))} / {Math.round(getLimit(user.role, user.grade, 'leave') || 0)} Days
                 </div>
                 <div className="flex justify-between items-center mb-2">
                   <p className="text-[10px] font-bold text-slate-400">AVAILABLE QUOTA</p>
@@ -217,8 +217,8 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Pending Requests</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">
-                  {assignedRequests.filter(r => r.status === 'pending').length}
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">
+                  {assignedRequests.filter((r: any) => r.status === 'pending').length}
                 </div>
                 <p className="text-xs font-medium text-white/60">Awaiting your review</p>
               </CardContent>
@@ -235,8 +235,8 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Total Approved</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">
-                  {assignedRequests.filter(r => r.status === 'approved').length}
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">
+                  {assignedRequests.filter((r: any) => r.status === 'approved').length}
                 </div>
                 <p className="text-xs font-medium text-white/60">Successfully processed</p>
               </CardContent>
@@ -253,8 +253,8 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Total Rejected</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">
-                  {assignedRequests.filter(r => r.status === 'rejected').length}
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">
+                  {assignedRequests.filter((r: any) => r.status === 'rejected').length}
                 </div>
                 <p className="text-xs font-medium text-white/60">Declined requests</p>
               </CardContent>
@@ -299,7 +299,7 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Active Requests</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">
                   {assignedRequests.filter((r: any) => r.status === 'pending').length}
                 </div>
                 <p className="text-xs font-medium text-white/60">System-wide pending queue</p>
@@ -317,10 +317,11 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Active Rules</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">3</div>
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">3</div>
                 <p className="text-xs font-medium text-white/60">Operational grade protocols</p>
               </CardContent>
             </Card>
+
 
             <Card className="border-none shadow-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white overflow-hidden relative group">
               <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -333,7 +334,7 @@ export const DashboardPage = () => {
                   </div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Urgent Pending</p>
                 </div>
-                <div className="text-5xl font-black tracking-tighter mb-1">
+                <div className="text-4xl md:text-5xl font-black tracking-tighter mb-1">
                   {assignedRequests.filter((r: any) => r.urgent && r.status === 'pending').length}
                 </div>
                 <p className="text-xs font-medium text-white/60">Priority review required</p>
