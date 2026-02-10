@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '@/services/authService';
+import { storage } from '@/lib/storage';
 
 export interface User {
   sub?: string;
@@ -26,23 +27,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = sessionStorage.getItem('access_token');
-    if (storedToken) {
-      // For now, we still decode the token locally for the user data 
-      // In a real scenario, we might call a /me endpoint
+    const storedToken = storage.getToken();
+    const storedUser = storage.getUser();
+
+    if (storedToken && storedUser) {
+      setToken(storedToken);
+      setUser(storedUser);
+    } else if (storedToken) {
+      // If we have a token but no user, we might need to fetch /me or decode
+      // But for now, we'll just clear it to be safe or try decoding user_id
       try {
         let payload = storedToken;
         if (storedToken.includes('.')) {
-          // Standard JWT: grab the payload (middle part)
           payload = storedToken.split('.')[1];
         }
-        const userData = JSON.parse(atob(payload));
-        if (userData) {
-          setUser(userData);
+        const decoded = JSON.parse(atob(payload));
+        if (decoded) {
+          // Note: This only has user_id, not full user info
+          // Realistically, we'd call an API here.
+          setUser({ id: decoded.user_id } as any);
           setToken(storedToken);
         }
       } catch (e) {
-        sessionStorage.removeItem('access_token');
+        storage.removeToken();
       }
     }
     setLoading(false);
@@ -53,7 +60,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await authService.login(username, password)
       setUser(response.user)
       setToken(response.access_token)
-      sessionStorage.setItem("access_token", response.access_token)
+      storage.setToken(response.access_token)
+      storage.setUser(response.user)
       return response
     } catch (error) {
       throw error
@@ -62,10 +70,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = async (userData: any) => {
     try {
-      const response = await authService.register(userData)
+      // Ensure grade is an integer if present
+      const formattedData = {
+        ...userData,
+        grade: userData.grade ? parseInt(userData.grade, 10) : undefined
+      }
+      const response = await authService.register(formattedData)
       setUser(response.user)
       setToken(response.access_token)
-      sessionStorage.setItem("access_token", response.access_token)
+      storage.setToken(response.access_token)
+      storage.setUser(response.user)
       return response
     } catch (error) {
       throw error
@@ -74,6 +88,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     authService.logout();
+    storage.removeToken();
+    storage.removeUser();
     setUser(null);
     setToken(null);
   };
