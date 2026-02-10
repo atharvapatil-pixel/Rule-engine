@@ -47,7 +47,10 @@ export const SubmitRequestPage = () => {
         .filter(r => r.type === requestType && r.status === 'approved')
         .reduce((sum, r) => sum + (Number(r.value) || 0), 0);
 
-    const availableBalance = totalLimit !== null ? Math.max(0, totalLimit - utilized) : null;
+    // Static Discounts: Availability doesn't decrease with use
+    const availableBalance = requestType === 'discount'
+        ? totalLimit
+        : (totalLimit !== null ? Math.max(0, totalLimit - utilized) : null);
 
     const isExceedingAvailable = requestType && value && availableBalance !== null && parseFloat(value) > availableBalance;
 
@@ -63,7 +66,7 @@ export const SubmitRequestPage = () => {
             }
 
             const formData = new FormData();
-            formData.append('type', requestType);
+            formData.append('request_type', requestType);
             formData.append('value', value);
             formData.append('reason', reason);
             formData.append('urgent', String(urgent));
@@ -74,11 +77,23 @@ export const SubmitRequestPage = () => {
             const response = await requestService.createRequest(formData, user);
             await loadHistory();
 
-            const toastFn = response.status === 'pending' ? toast.warning : toast.success;
-            toastFn(response.decision_reason || 'Request submitted successfully', {
-                description: `Status: ${response.status}`,
-                duration: 5000
-            });
+            // Backend statuses are: approved (0), rejected (1), assigned (2)
+            // The service might be returning strings or numbers depending on mapping
+            const statusStr = String(response.status || '').toLowerCase();
+            const isAssigned = statusStr === 'assigned' || statusStr === 'pending' || response.status === 2;
+
+            if (isAssigned) {
+                const reviewer = user?.role === 'manager' ? 'Admin' : 'Manager';
+                toast.warning('Request Pending Review', {
+                    description: `Assigned to ${reviewer} for further evaluation.`,
+                    duration: 6000
+                });
+            } else {
+                toast.success(response.decision_reason || 'Request submitted successfully', {
+                    description: `Status: ${response.status}`,
+                    duration: 5000
+                });
+            }
 
             setRequestType('');
             setValue('');
@@ -153,7 +168,7 @@ export const SubmitRequestPage = () => {
                                 {user.role === 'employee' && availableBalance !== null && (
                                     <div className="flex justify-between items-center mt-1">
                                         <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                            Available: {requestType === 'expense' ? `₹${availableBalance.toLocaleString()}` : `${availableBalance} ${requestType === 'leave' ? 'Days' : '%'}`}
+                                            {requestType === 'discount' ? 'MAX ALLOWED' : 'Available'}: {requestType === 'expense' ? `₹${availableBalance.toLocaleString()}` : `${availableBalance} ${requestType === 'leave' ? 'Days' : '%'}`}
                                         </p>
                                         <p className="text-[10px] font-medium text-slate-400">
                                             Total: {requestType === 'expense' ? `₹${totalLimit?.toLocaleString()}` : `${totalLimit}`}
@@ -164,7 +179,12 @@ export const SubmitRequestPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="reason">Reason *</Label>
+                            <div className="flex justify-between items-center">
+                                <Label htmlFor="reason">Reason *</Label>
+                                <span className={`text-[10px] font-bold uppercase tracking-wider ${reason.length >= 500 ? 'text-red-500' : 'text-slate-400'}`}>
+                                    {reason.length}/500
+                                </span>
+                            </div>
                             <Textarea
                                 id="reason"
                                 data-testid="request-reason-input"
@@ -173,6 +193,8 @@ export const SubmitRequestPage = () => {
                                 onChange={(e) => setReason(e.target.value)}
                                 required
                                 rows={4}
+                                maxLength={500}
+                                className={reason.length >= 500 ? 'border-red-200 focus-visible:ring-red-500' : ''}
                             />
                         </div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,11 +18,7 @@ export const MyRequestsPage = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest');
 
-  useEffect(() => {
-    loadRequests();
-  }, [user?.username]);
-
-  const loadRequests = async () => {
+  const loadRequests = useCallback(async () => {
     try {
       const data = await requestService.getMyRequests(user?.username);
       setRequests(data);
@@ -31,7 +27,11 @@ export const MyRequestsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.username]);
+
+  useEffect(() => {
+    loadRequests();
+  }, [loadRequests]);
 
   const getStatusBadge = (status: Request['status']) => {
     const variants: Record<string, string> = {
@@ -197,7 +197,7 @@ export const MyRequestsPage = () => {
                           {request.type === 'expense'
                             ? `₹${Number(request.value).toFixed(2)}`
                             : request.type === 'leave'
-                              ? `${request.value} days`
+                              ? `${Math.round(Number(request.value))} days`
                               : `${request.value}%`}
                         </div>
                       </td>
