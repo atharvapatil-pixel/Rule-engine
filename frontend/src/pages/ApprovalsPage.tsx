@@ -17,7 +17,7 @@ export const ApprovalsPage = () => {
   const { user } = useAuth();
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedRequest, setSelectedRequest] = useState<(Request & { action: 'approve' | 'reject' }) | null>(null);
+  const [selectedRequest, setSelectedRequest] = useState<(Request & { action: 'approved' | 'rejected' }) | null>(null);
   const [decisionReason, setDecisionReason] = useState('');
   const [processing, setProcessing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -41,7 +41,7 @@ export const ApprovalsPage = () => {
     loadRequests();
   }, [loadRequests]);
 
-  const handleDecision = async (action: 'approve' | 'reject') => {
+  const handleDecision = async (action: 'approved' | 'rejected') => {
     if (!selectedRequest) return;
     if (!decisionReason.trim()) {
       toast.error('Please provide a reason for your decision');
@@ -51,12 +51,12 @@ export const ApprovalsPage = () => {
     setProcessing(true);
     try {
       await approvalService.makeDecision(String(selectedRequest.id), action, decisionReason, user?.name || '');
-      toast.success(`Request ${action === 'approve' ? 'approved' : 'rejected'} successfully`);
+      toast.success(`Request ${action === 'approved' ? 'approved' : 'rejected'} successfully`);
       setSelectedRequest(null);
       setDecisionReason('');
       loadRequests();
     } catch (error: any) {
-      toast.error(error.detail || 'Failed to process decision');
+      toast.error(error.error || 'Failed to process decision');
     } finally {
       setProcessing(false);
     }
@@ -70,7 +70,8 @@ export const ApprovalsPage = () => {
     } else {
       matchesFilter = filterType === 'all' || request.type === filterType;
     }
-    return matchesSearch && matchesFilter;
+    const isPending = request.status === 'pending';
+    return matchesSearch && matchesFilter && isPending;
   }).sort((a, b) => {
     if (sortOrder === 'newest') return new Date(b.date).getTime() - new Date(a.date).getTime();
     if (sortOrder === 'oldest') return new Date(a.date).getTime() - new Date(b.date).getTime();
@@ -99,11 +100,15 @@ export const ApprovalsPage = () => {
   return (
     <div className="p-6 md:p-8 lg:p-10 max-w-7xl mx-auto">
       <div className="mb-4">
-        <h1 className="text-3xl font-black text-slate-900 mb-1 tracking-tight">Approval Queue</h1>
+        <h1 className="text-3xl font-black text-slate-900 mb-1 tracking-tight">
+          {user?.role === 'admin' ? 'Manager Requests' : 'Approval Queue'}
+        </h1>
         <p className="text-xs font-medium text-slate-500">
           {user?.role === 'manager'
             ? `Reviewing requests from all employees`
-            : 'Review and process pending requests from your team'}
+            : user?.role === 'admin'
+              ? 'Review and process pending requests from managers'
+              : 'Review and process pending requests from your team'}
         </p>
       </div>
 
@@ -198,7 +203,7 @@ export const ApprovalsPage = () => {
                         {request.type === 'expense'
                           ? `₹${request.value.toLocaleString()}`
                           : request.type === 'leave'
-                            ? `${request.value} days`
+                            ? `${Math.round(Number(request.value))} days`
                             : `${request.value}%`}
                       </td>
                       <td className="px-6 py-4 text-slate-600 max-w-xs truncate">{request.reason}</td>
@@ -223,7 +228,7 @@ export const ApprovalsPage = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setSelectedRequest({ ...request, action: 'approve' })}
+                            onClick={() => setSelectedRequest({ ...request, action: 'approved' })}
                             className="text-green-600 border-green-200 hover:bg-green-50"
                             data-testid={`approve-btn-${request.id}`}
                           >
@@ -233,7 +238,7 @@ export const ApprovalsPage = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setSelectedRequest({ ...request, action: 'reject' })}
+                            onClick={() => setSelectedRequest({ ...request, action: 'rejected' })}
                             className="text-red-600 border-red-200 hover:bg-red-50"
                             data-testid={`reject-btn-${request.id}`}
                           >
@@ -256,27 +261,34 @@ export const ApprovalsPage = () => {
         <DialogContent data-testid="decision-dialog">
           <DialogHeader>
             <DialogTitle className="text-xl">
-              {selectedRequest?.action === 'approve' ? 'Approve Request' : 'Reject Request'}
+              {selectedRequest?.action === 'approved' ? 'Approve Request' : 'Reject Request'}
             </DialogTitle>
             <DialogDescription>
               {selectedRequest?.employee_name} - {selectedRequest?.type} request for{' '}
               {selectedRequest?.type === 'expense'
                 ? `₹${selectedRequest?.value.toLocaleString()}`
                 : selectedRequest?.type === 'leave'
-                  ? `${selectedRequest?.value} days`
+                  ? `${Math.round(Number(selectedRequest?.value))} days`
                   : `${selectedRequest?.value}%`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Reason for {selectedRequest?.action === 'approve' ? 'approval' : 'rejection'} *</label>
+              <div className="flex justify-between items-center">
+                <label className="text-sm font-medium">Reason for {selectedRequest?.action === 'approved' ? 'approval' : 'rejection'} *</label>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${decisionReason.length >= 500 ? 'text-red-500' : 'text-slate-400'}`}>
+                  {decisionReason.length}/500
+                </span>
+              </div>
               <Textarea
                 data-testid="decision-reason-input"
                 placeholder="Provide a detailed reason..."
                 value={decisionReason}
                 onChange={(e) => setDecisionReason(e.target.value)}
                 rows={4}
+                maxLength={500}
+                className={decisionReason.length >= 500 ? 'border-red-200 focus-visible:ring-red-500' : ''}
               />
             </div>
           </div>
@@ -288,10 +300,10 @@ export const ApprovalsPage = () => {
             <Button
               onClick={() => selectedRequest && selectedRequest.action && handleDecision(selectedRequest.action)}
               disabled={processing}
-              className={selectedRequest?.action === 'approve' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}
+              className={selectedRequest?.action === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}
               data-testid="confirm-decision-btn"
             >
-              {processing ? 'Processing...' : selectedRequest?.action === 'approve' ? 'Confirm Approval' : 'Confirm Rejection'}
+              {processing ? 'Processing...' : selectedRequest?.action === 'approved' ? 'Confirm Approval' : 'Confirm Rejection'}
             </Button>
           </DialogFooter>
         </DialogContent>

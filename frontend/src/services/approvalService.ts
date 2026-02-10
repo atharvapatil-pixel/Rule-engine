@@ -1,15 +1,18 @@
 import apiClient from '@/lib/api';
-import { mockRequestService } from '@/lib/mockAuth';
-
-const IS_MOCK_MODE = process.env.REACT_APP_API_MODE !== 'live';
 
 export const approvalService = {
     getAssignedRequests: async (userRole: string): Promise<any[]> => {
-        if (IS_MOCK_MODE) {
-            return mockRequestService.getAssignedRequests(userRole)
-        }
-        const response = await apiClient.get(`/requests/assigned?role=${userRole}`)
-        return response.data
+        const response = await apiClient.get(`/approvals/assigned?role=${userRole}`)
+        // Map backend 'request_type' to frontend 'type' and flatten user info
+        return (response.data.requests || []).map((req: any) => ({
+            ...req,
+            type: req.request_type,
+            // Map backend 'assigned' to frontend 'pending'
+            status: req.status === 'assigned' ? 'pending' : req.status,
+            employee_name: req.user?.name || 'Unknown',
+            employee_grade: req.user?.grade,
+            date: req.created_at ? new Date(req.created_at).toLocaleDateString() : 'N/A'
+        }))
     },
 
     makeDecision: async (
@@ -18,12 +21,9 @@ export const approvalService = {
         reason: string,
         processedBy: string
     ): Promise<any> => {
-        if (IS_MOCK_MODE) {
-            return mockRequestService.makeDecision(id, action, reason, processedBy)
-        }
         // POST /api/v1/approvals/{id}/decision
         const response = await apiClient.post(`/approvals/${id}/decision`, {
-            action,
+            decision_action: action,
             reason,
             processedBy,
         })
