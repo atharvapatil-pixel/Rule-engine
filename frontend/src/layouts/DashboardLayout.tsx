@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, NavLink } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import {
   LayoutDashboard,
@@ -51,14 +51,14 @@ export const DashboardLayout = () => {
     if (user && (user.role === 'manager' || user.role === 'admin')) {
       items.push({
         path: '/approvals',
-        label: user.role === 'admin' ? 'Priority Queue' : 'Approval Queue',
+        label: user.role === 'admin' ? 'Manager Requests' : 'Approval Queue',
         icon: CheckSquare
       });
     }
 
     if (user && user.role === 'admin') {
       items.push(
-        { path: '/admin', label: 'Admin Center', icon: Shield },
+        { path: '/admin', label: 'System Control', icon: Shield },
         { path: '/reports', label: 'Reports', icon: BarChart3 }
       );
     }
@@ -68,7 +68,8 @@ export const DashboardLayout = () => {
 
   const navItems = getNavItems();
 
-  const getInitials = (name: string) => {
+  const getInitials = (name?: string) => {
+    if (!name) return '??';
     return name
       .split(' ')
       .map((n: string) => n[0])
@@ -113,24 +114,23 @@ export const DashboardLayout = () => {
           <nav className="flex-1 px-4 py-6 space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = location.pathname === item.path;
               return (
-                <button
+                <NavLink
                   key={item.path}
-                  onClick={() => {
-                    navigate(item.path);
-                    setSidebarOpen(false);
-                  }}
+                  to={item.path}
+                  onClick={() => setSidebarOpen(false)}
                   data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${isActive
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                    }`}
+                  className={({ isActive }) =>
+                    `w-full flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${isActive
+                      ? 'bg-slate-800 text-white'
+                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                    }`
+                  }
                 >
-                  <Icon size={20} />
-                  <span className="font-medium">{item.label}</span>
-                  {isActive && <ChevronRight size={16} className="ml-auto" />}
-                </button>
+                  <Icon size={20} className="shrink-0" />
+                  <span className="font-medium whitespace-nowrap">{item.label}</span>
+                  {location.pathname === item.path && <ChevronRight size={16} className="ml-auto shrink-0" />}
+                </NavLink>
               );
             })}
           </nav>
