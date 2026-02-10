@@ -3,6 +3,7 @@ import axios, {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from "axios"
+import { storage } from "@/lib/storage";
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3000/api/v1';
 
@@ -16,7 +17,8 @@ const apiClient = axios.create({
 // Interceptor for adding Authorization header
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem("access_token")
+    // ALWAYS fetch token inside the interceptor to get the latest value
+    const token = storage.getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -30,11 +32,17 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem("access_token")
-      window.location.href = "/login"
+      // Clear token on 401
+      storage.removeToken()
+
+      // ONLY redirect if we are not already on the login page to avoid infinite refresh loop
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login"
+      }
     }
     return Promise.reject(error.response ? error.response.data : error)
   }
 )
 
 export default apiClient;
+
