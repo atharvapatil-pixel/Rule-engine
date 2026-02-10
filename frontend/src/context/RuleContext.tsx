@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { adminService } from '@/services/adminService';
-
+import { useAuth } from '@/context/AuthContext';
 import { GradeRules } from '@/types';
 
 interface RuleContextType {
     rules: GradeRules | null;
     loading: boolean;
+    refreshRules: () => Promise<void>;
     getLimit: (role: string, grade: number, type: string) => number | null;
     isWithinLimit: (role: string, grade: number, type: string, value: string | number) => boolean;
 }
@@ -13,22 +14,35 @@ interface RuleContextType {
 const RuleContext = createContext<RuleContextType | null>(null);
 
 export const RuleProvider = ({ children }: { children: React.ReactNode }) => {
+    const { isAuthenticated } = useAuth();
     const [rules, setRules] = useState<GradeRules | null>(null);
     const [loading, setLoading] = useState(true);
 
+    const fetchRules = async () => {
+        if (!isAuthenticated) {
+            setRules(null);
+            setLoading(false);
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const data = await adminService.getRules();
+            setRules(data);
+        } catch (error) {
+            console.error('Failed to fetch rules:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchRules = async () => {
-            try {
-                const data = await adminService.getRules();
-                setRules(data);
-            } catch (error) {
-                console.error('Failed to fetch rules:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchRules();
-    }, []);
+    }, [isAuthenticated]);
+
+    const refreshRules = async () => {
+        await fetchRules();
+    };
 
     const getLimit = (role: string, grade: number, type: string) => {
         if (role !== 'employee' || !grade || !rules) return null;
@@ -52,7 +66,7 @@ export const RuleProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <RuleContext.Provider value={{ rules, loading, getLimit, isWithinLimit }}>
+        <RuleContext.Provider value={{ rules, loading, refreshRules, getLimit, isWithinLimit }}>
             {children}
         </RuleContext.Provider>
     );
