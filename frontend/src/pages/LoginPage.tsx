@@ -35,8 +35,9 @@ export const LoginPage = () => {
       toast.success('Login successful!');
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.detail || "Login failed. Please try again.")
-      toast.error(err.detail || "Login failed")
+      const errorMessage = err.error || "Login failed. Please try again."
+      setError(errorMessage)
+      toast.error(errorMessage)
     } finally {
       setLoading(false);
     }
@@ -145,20 +146,6 @@ export const LoginPage = () => {
                 </p>
               </div>
 
-              <div className="mt-10 p-5 bg-white/20 rounded-2xl border border-white/40 backdrop-blur-md">
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">Auth Access Keys:</p>
-                <div className="text-[11px] grid grid-cols-1 gap-2 text-slate-900 leading-tight font-black">
-                  <div className="flex justify-between border-b border-black/5 pb-1">
-                    <span className="opacity-50 font-medium">EMPLOYEE</span> <span>employee1/2/3 | pass123</span>
-                  </div>
-                  <div className="flex justify-between border-b border-black/5 pb-1">
-                    <span className="opacity-50 font-medium">MANAGER</span> <span>manager1/2/3 | pass123</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="opacity-50 font-medium">ADMIN</span> <span>admin1 | pass123</span>
-                  </div>
-                </div>
-              </div>
             </CardContent>
           </Card>
         </div>

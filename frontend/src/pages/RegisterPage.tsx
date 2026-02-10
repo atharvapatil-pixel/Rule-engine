@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { validatePassword } from '@/utils/validation';
 import bgImage from '@/assets/bg_image_alt.jpg';
 
 export const RegisterPage = () => {
@@ -39,6 +40,12 @@ export const RegisterPage = () => {
             return;
         }
 
+        const passwordCheck = validatePassword(formData.password);
+        if (!passwordCheck.isValid) {
+            setError(passwordCheck.message);
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -46,8 +53,9 @@ export const RegisterPage = () => {
             toast.success('Account created successfully!');
             navigate('/dashboard');
         } catch (err: any) {
-            setError(err.detail || 'Registration failed. Please try again.');
-            toast.error(err.detail || 'Registration failed');
+            const errorMessage = err.errors ? err.errors.join(', ') : (err.error || 'Registration failed. Please try again.');
+            setError(errorMessage);
+            toast.error(errorMessage);
         } finally {
             setLoading(false);
         }
