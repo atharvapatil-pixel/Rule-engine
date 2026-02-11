@@ -17,12 +17,12 @@ class ApprovalsController < ApplicationController
       return render json: { error: 'Forbidden: You cannot approve this request' }, status: :forbidden
     end
 
-    service = ApprovalService.new(@request, current_user, params[:action], params[:reason])
+    service = ApprovalService.new(@request, current_user, params[:decision_action], params[:reason])
     result = service.process
 
     if result[:success]
       render json: {
-        message: "Request #{params[:action]} successfully",
+        message: "Request #{params[:decision_action]} successfully",
         request: request_with_user_json(result[:request])
       }, status: :ok
     else

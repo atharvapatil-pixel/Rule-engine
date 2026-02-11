@@ -3,10 +3,19 @@ class GradeLimit < ApplicationRecord
   enum :request_type, { leave: 0, expense: 1, discount: 2 }
 
   # Validations
-  validates :grade, presence: true, inclusion: { in: [1, 2, 3] }
-  validates :request_type, presence: true
-  validates :annual_limit, presence: true, numericality: { greater_than: 0 }
-  validates :grade, uniqueness: { scope: :request_type }
+  validates :grade, presence: { message: "is required" },
+                    inclusion: { in: [1, 2, 3], message: "must be 1, 2, or 3" },
+                    uniqueness: { scope: :request_type, message: "already has a limit set for this request type" }
+  
+  validates :request_type, presence: { message: "must be specified" },
+                           inclusion: { in: request_types.keys, message: "must be leave, expense, or discount" }
+  
+  validates :annual_limit, presence: { message: "is required" },
+                           numericality: { 
+                             greater_than: 0, 
+                             less_than_or_equal_to: 1_000_000,
+                             message: "must be between 0 and 1,000,000" 
+                           }
 
   # Class methods
   def self.limit_for(grade, request_type)

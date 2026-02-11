@@ -4,6 +4,9 @@ Rails.application.routes.draw do
 
   # Authentication
   post 'auth/login', to: 'auth#login'
+  
+  # Registration
+  post 'register', to: 'registrations#create'
 
   # Employee routes
   resources :requests, only: [:create] do
